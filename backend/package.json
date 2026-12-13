@@ -7,7 +7,9 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "worker:dev": "tsx watch src/workers/deployment.worker.ts",
+    "queue:test": "tsx src/queues/test.queue.ts"
   },
   "keywords": [],
   "author": "",
@@ -15,9 +17,11 @@
   "type": "commonjs",
   "dependencies": {
     "@prisma/client": "^6.19.3",
+    "bullmq": "^6.7.14",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "ioredis": "^6.1.1"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
