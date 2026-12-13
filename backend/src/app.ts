@@ -3,11 +3,22 @@ import express, { type Request, type Response } from "express";
 import { prisma } from "./config/prisma.js";
 import { redis } from "./config/redis.js";
 import cors from "cors";
+import { sessionMiddleware } from "./config/session.js";
+import authRoutes from "./modules/auth/auth.routes.js";
+import type { NextFunction } from "express";
 
 const app = express();
 
-app.use(cors());
+app.use(cors({
+  origin: process.env.FRONTEND_URL ?? "http://localhost:5173",
+  credentials: true,
+}));
+
 app.use(express.json());
+
+app.use(sessionMiddleware);
+
+app.use("/api/v1/auth", authRoutes);
 
 app.get("/api/v1/health", (_req: Request, res: Response) => {
   res.status(200).json({
@@ -80,6 +91,20 @@ app.get("/api/v1/ready", async (_req: Request, res: Response) => {
     status: isReady ? "ready" : "not_ready",
     services,
     timestamp: new Date().toISOString(),
+  });
+});
+
+app.use((
+  error: unknown,
+  _req: Request,
+  res: Response,
+  _next: NextFunction
+) => {
+  console.error(error);
+
+  res.status(500).json({
+    success: false,
+    message: "Internal server error",
   });
 });
 

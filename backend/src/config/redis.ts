@@ -1,4 +1,4 @@
-import Redis from "ioredis";
+import { Redis } from "ioredis";
 import { redisOptions } from "./redis.options.js";
 
 export const redis = new Redis({
