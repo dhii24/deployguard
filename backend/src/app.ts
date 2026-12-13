@@ -1,5 +1,6 @@
 
 import express, { type Request, type Response } from "express";
+import { prisma } from "./config/prisma.js";
 import cors from "cors";
 
 const app = express();
@@ -14,6 +15,26 @@ app.get("/api/v1/health", (_req: Request, res: Response) => {
     status: "healthy",
     timestamp: new Date().toISOString(),
   });
+});
+
+app.get("/api/v1/health/database", async (_req: Request, res: Response) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+
+    res.status(200).json({
+      success: true,
+      service: "postgresql",
+      status: "healthy",
+    });
+  } catch (error) {
+    console.error("Database health check failed:", error);
+
+    res.status(503).json({
+      success: false,
+      service: "postgresql",
+      status: "unavailable",
+    });
+  }
 });
 
 export default app;
