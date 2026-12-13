@@ -2,6 +2,7 @@
 import "dotenv/config";
 import app from "./app.js";
 import { prisma } from "./config/prisma.js";
+import { redis } from "./config/redis.js";
 
 const PORT = Number(process.env.PORT ?? 5000);
 
@@ -14,7 +15,10 @@ async function shutdown(signal: string) {
 
   server.close(async () => {
     try {
-      await prisma.$disconnect();
+      await Promise.all([
+        prisma.$disconnect(),
+        redis.quit(),
+      ]);
       console.log("Database disconnected.");
       process.exit(0);
     } catch (error) {

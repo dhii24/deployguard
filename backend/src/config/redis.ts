@@ -1,14 +1,11 @@
-
 import Redis from "ioredis";
-
-export const redisOptions = {
-  host: process.env.REDIS_HOST ?? "127.0.0.1",
-  port: Number(process.env.REDIS_PORT ?? 6380),
-};
+import { redisOptions } from "./redis.options.js";
 
 export const redis = new Redis({
   ...redisOptions,
   maxRetriesPerRequest: 1,
+  enableOfflineQueue: false,
+  connectTimeout: 5000,
 });
 
 redis.on("error", (error) => {

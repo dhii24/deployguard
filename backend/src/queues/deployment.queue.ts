@@ -1,6 +1,6 @@
 
 import { Queue } from "bullmq";
-import { redisOptions } from "../config/redis.js";
+import { redisOptions } from "../config/redis.options.js";
 
 export type DeploymentJobData = {
   deploymentId: string;

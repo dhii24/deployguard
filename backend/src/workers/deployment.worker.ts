@@ -1,7 +1,7 @@
 
 import "dotenv/config";
 import { Worker } from "bullmq";
-import { redisOptions } from "../config/redis.js";
+import { redisOptions } from "../config/redis.options.js";
 import type { DeploymentJobData } from "../queues/deployment.queue.js";
 
 const worker = new Worker<DeploymentJobData>(
