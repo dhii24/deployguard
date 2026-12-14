@@ -6,6 +6,8 @@ import cors from "cors";
 import { sessionMiddleware } from "./config/session.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import type { NextFunction } from "express";
+import projectRoutes from "./modules/projects/project.routes.js";
+import serverRoutes from "./modules/servers/server.routes.js";
 
 const app = express();
 
@@ -93,6 +95,9 @@ app.get("/api/v1/ready", async (_req: Request, res: Response) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+app.use("/api/v1/projects", projectRoutes);
+app.use("/api/v1/servers", serverRoutes);
 
 app.use((
   error: unknown,
