@@ -8,6 +8,7 @@ import {
   generateAgentToken,
   hashAgentToken,
 } from "./agent-token.js";
+import { disconnectAgent } from "../../agent/agent.manager.js";
 
 const serverSelect = {
   id: true,
@@ -146,6 +147,8 @@ export async function rotateAgentToken(
 
     res.setHeader("Cache-Control", "no-store");
 
+    disconnectAgent(server.id);
+
     res.json({
       success: true,
       data: server,
@@ -190,6 +193,8 @@ export async function deleteServer(
         ownerId: req.session.userId!,
       },
     });
+
+    disconnectAgent(id.data);
 
     res.json({
       success: true,

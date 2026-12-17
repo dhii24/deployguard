@@ -26,6 +26,7 @@
     "express-session": "^1.19.0",
     "ioredis": "^6.1.1",
     "redis": "^6.4.0",
+    "ws": "^8.23.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -33,6 +34,7 @@
     "@types/express": "^5.0.6",
     "@types/express-session": "^1.19.0",
     "@types/node": "^26.6.6",
+    "@types/ws": "^8.18.2",
     "prisma": "^6.19.3",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"

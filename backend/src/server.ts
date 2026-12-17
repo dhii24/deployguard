@@ -4,6 +4,8 @@ import app from "./app.js";
 import { prisma } from "./config/prisma.js";
 import { redis } from "./config/redis.js";
 import { sessionRedis } from "./config/session.js";
+import { createServer } from "node:http";
+import { initializeAgentGateway } from "./agent/agent.gateway.js";
 
 const PORT = Number(process.env.PORT ?? 5001);
 
@@ -11,8 +13,13 @@ async function startServer() {
   await prisma.$connect();
   await sessionRedis.connect();
 
-  const server = app.listen(PORT, () => {
+  const server = createServer(app);
+
+  const agentGateway = await initializeAgentGateway(server);
+
+  server.listen(PORT, () => {
     console.log(`DeployGuard API running on port ${PORT}`);
+    console.log("Agent WebSocket gateway initialized");
   });
 
   let shuttingDown = false;
@@ -23,6 +30,8 @@ async function startServer() {
 
     const timeout = setTimeout(() => process.exit(1), 10000);
     timeout.unref();
+
+    agentGateway.close();
 
     server.close(async () => {
       try {
