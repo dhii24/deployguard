@@ -16,7 +16,8 @@ export function disconnectAgent(serverId: string): void {
 export function sendAgentCommand(
   serverId: string,
   action: string,
-  payload: Record<string, unknown> = {}
+  payload: Record<string, unknown> = {},
+  timeoutMs = 30000
 ): Promise<unknown> {
   return new Promise((resolve, reject) => {
     const socket = connectedAgents.get(serverId);
@@ -67,7 +68,7 @@ export function sendAgentCommand(
     const timeout = setTimeout(() => {
       cleanup();
       reject(new Error("Agent command timed out"));
-    }, 30000);
+    }, timeoutMs);
 
     socket.on("message", onMessage);
     socket.once("close", onClose);
