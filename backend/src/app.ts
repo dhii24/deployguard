@@ -9,6 +9,8 @@ import type { NextFunction } from "express";
 import projectRoutes from "./modules/projects/project.routes.js";
 import serverRoutes from "./modules/servers/server.routes.js";
 import agentRoutes from "./agent/agent.routes.js";
+import targetRoutes from "./modules/targets/target.routes.js";
+import policyRoutes from "./modules/policies/policy.routes.js";
 
 const app = express();
 
@@ -100,6 +102,8 @@ app.get("/api/v1/ready", async (_req: Request, res: Response) => {
 app.use("/api/v1/projects", projectRoutes);
 app.use("/api/v1/servers", serverRoutes);
 app.use("/api/v1/agents", agentRoutes);
+app.use("/api/v1/targets", targetRoutes);
+app.use("/api/v1/policies", policyRoutes);
 
 app.use((
   error: unknown,

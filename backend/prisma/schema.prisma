@@ -83,15 +83,17 @@ model Server {
 }
 
 model DeploymentTarget {
-  id          String             @id @default(uuid()) @db.Uuid
-  projectId   String             @db.Uuid
-  serverId    String             @db.Uuid
-  environment Environment
-  project     Project            @relation(fields: [projectId], references: [id])
-  server      Server             @relation(fields: [serverId], references: [id])
-  policies    DeploymentPolicy[]
-  deployments Deployment[]
-  createdAt   DateTime           @default(now())
+  id                 String             @id @default(uuid()) @db.Uuid
+  projectId          String             @db.Uuid
+  serverId           String             @db.Uuid
+  environment        Environment
+  project            Project            @relation(fields: [projectId], references: [id])
+  server             Server             @relation(fields: [serverId], references: [id])
+  policies           DeploymentPolicy[]
+  deployments        Deployment[]
+  createdAt          DateTime           @default(now())
+  stableDeploymentId String?            @unique @db.Uuid
+  stableDeployment   Deployment?        @relation("StableDeployment", fields: [stableDeploymentId], references: [id], onDelete: SetNull)
 
   @@unique([projectId, serverId, environment])
   @@index([serverId])
@@ -129,6 +131,9 @@ model Deployment {
   startedAt            DateTime?
   completedAt          DateTime?
   createdAt            DateTime          @default(now())
+  containerId          String?
+  containerName        String?
+  stableForTarget      DeploymentTarget? @relation("StableDeployment")
 
   @@index([targetId, createdAt])
 }
