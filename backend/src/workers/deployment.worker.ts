@@ -1,51 +1,15 @@
+import { Worker } from 'bullmq';
+import { redisOptions } from '../config/redis.options.js';
+import type { DeploymentJobData } from '../queues/deployment.queue.js';
+import { runDeployment } from '../services/deployment/deployment-engine.js';
 
-import "dotenv/config";
-import { Worker } from "bullmq";
-import { redisOptions } from "../config/redis.options.js";
-import type { DeploymentJobData } from "../queues/deployment.queue.js";
-
-const worker = new Worker<DeploymentJobData>(
-  "deployments",
-  async (job) => {
-    console.log("Processing deployment:", job.data);
-
-    await job.updateProgress(25);
-
-    await new Promise((resolve) => setTimeout(resolve, 3000));
-
-    await job.updateProgress(100);
-
-    return {
-      deploymentId: job.data.deploymentId,
-      simulated: true,
-    };
-  },
-  {
-    connection: {
-      ...redisOptions,
-      maxRetriesPerRequest: null,
-    },
-    concurrency: 1,
-  }
-);
-
-worker.on("completed", (job) => {
-  console.log(`Job ${job.id} completed`);
-});
-
-worker.on("failed", (job, error) => {
-  console.error(`Job ${job?.id} failed:`, error.message);
-});
-
-worker.on("error", (error) => {
-  console.error("Worker error:", error.message);
-});
-
-async function shutdown() {
-  await worker.close();
+export function startDeploymentWorker() {
+  const worker = new Worker<DeploymentJobData>('deployments', async job => {
+    if (job.name !== 'deploy' || job.id !== job.data.deploymentId) throw new Error('Invalid job');
+    return runDeployment(job.data);
+  }, {connection:{...redisOptions,maxRetriesPerRequest:null},concurrency:1});
+  worker.on('error',err=>console.error('Worker error',err));
+  worker.on('failed',(job,err)=>console.error('Job failed',job?.id,err.message));
+  worker.on('completed',job=>console.log('Deployment succeeded',job.id));
+  return worker;
 }
-
-process.once("SIGINT", shutdown);
-process.once("SIGTERM", shutdown);
-
-console.log("Deployment worker started");
