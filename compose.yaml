@@ -43,6 +43,37 @@ services:
       timeout: 5s
       retries: 5
 
+  deployguard-prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: deployguard-prometheus
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:9090:9090"
+
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=3d"
+      - "--storage.tsdb.retention.size=512MB"
+
+    volumes:
+      - ./infrastructure/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infrastructure/prometheus/targets:/etc/prometheus/targets:ro
+      - deployguard-prometheus-data:/prometheus
+
+    networks:
+      - deployguard-runtime
+
+    security_opt:
+      - no-new-privileges:true
+
 volumes:
   postgres_data:
   redis_data:
+  deployguard-prometheus-data:
+
+networks:
+  deployguard-runtime:
+    external: true
+    name: deployguard-runtime
