@@ -11,6 +11,7 @@ import {
   validateDeploymentImage,
 } from "./deployment-runtime.js";
 import { confirmRoute, rollback } from "./deployment-rollback.js";
+import { evaluateStage, waitForMonitoring } from "../monitoring/metrics-evaluator.js";
 
 export async function runDeployment(job: DeploymentJobData) {
   const id = job.deploymentId;
@@ -85,6 +86,9 @@ export async function runDeployment(job: DeploymentJobData) {
 
     await verifyContainerHealth(server, d.targetId, app.containerId);
 
+    const scope = { deploymentId: id, targetId: d.targetId };
+    await waitForMonitoring(scope);
+
     await transitionDeployment(id, "DEPLOYING", "ANALYZING");
 
     for (const stage of d.stages) {
@@ -101,7 +105,19 @@ export async function runDeployment(job: DeploymentJobData) {
         stage.trafficPercentage,
       );
 
-      await delay(policy.evaluationSeconds * 1000);
+      // Allow the proxy reload to settle before starting the stage's measurement window.
+      await delay(2000);
+      const evaluation = await evaluateStage(scope, Date.now(), policy);
+
+      // Keep both passing and failing observations in the deployment timeline.
+      await prisma.deploymentStage.update({
+        where: { id: stage.id, status: "RUNNING" },
+        data: { errorRate: evaluation.errorRate, latencyMs: evaluation.latencyMs },
+      });
+
+      if (evaluation.decision !== "PASS") {
+        throw new Error(evaluation.reason);
+      }
 
       await verifyContainerHealth(server, d.targetId, app.containerId);
 
