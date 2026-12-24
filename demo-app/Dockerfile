@@ -11,7 +11,10 @@ ENV APP_VERSION=${APP_VERSION}
 ENV FAILURE_RATE=${FAILURE_RATE}
 ENV LATENCY_MS=${LATENCY_MS}
 
-COPY --chown=node:node server.js .
+LABEL deployguard.metrics="true" deployguard.version="${APP_VERSION}"
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts
+COPY --chown=node:node server.js metrics.js ./
 
 USER node
 

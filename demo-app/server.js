@@ -1,10 +1,11 @@
-
 const http = require("node:http");
 
 const PORT = 3000;
 const VERSION = process.env.APP_VERSION || "v1";
 const FAILURE_RATE = Number(process.env.FAILURE_RATE || 0);
 const LATENCY_MS = Number(process.env.LATENCY_MS || 0);
+
+const observe = require("./metrics")(VERSION);
 
 const server = http.createServer(async (req, res) => {
   res.setHeader("Content-Type", "application/json");
@@ -18,6 +19,10 @@ const server = http.createServer(async (req, res) => {
     }));
 
     return;
+  }
+
+  if (req.method === "GET" && req.url.split("?")[0] === "/") {
+    observe(res);
   }
 
   const startedAt = Date.now();

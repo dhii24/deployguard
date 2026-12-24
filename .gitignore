@@ -26,3 +26,10 @@ Thumbs.db
 
 # Local data
 data/
+
+# Prometheus dynamic discovery
+infrastructure/prometheus/targets/applications.json
+infrastructure/prometheus/targets/*.tmp
+
+# Node dependencies
+node_modules/

@@ -1,5 +1,6 @@
 
 import "dotenv/config";
+import { startDiscovery } from "./prometheus.js";
 import WebSocket from "ws";
 import { z } from "zod";
 import { executeCommand } from "./commands.js";
@@ -117,4 +118,5 @@ process.once("SIGTERM", shutdown);
 
 console.log("DeployGuard Agent starting...");
 
+startDiscovery();
 connect();
